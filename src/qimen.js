@@ -2,6 +2,7 @@ import lunar from 'lunar-javascript'
 import {
   JIEQI, JU, YI, DOORS, STARS, GODS, GAN, ZHI, DUN_GAN, GONG_DIRECTION,
 } from './constants.js'
+import { natalGong } from './natal.js'
 
 // 八神所在的外环宫位（中宫 5 跳过，中宫寄坤 2）
 const GOD_RING = [1, 2, 3, 4, 6, 7, 8, 9]
@@ -24,14 +25,14 @@ function moveGong(from, steps, yinyang) {
 }
 
 /** 三奇六仪第 i 个（i=0..8）落在哪宫 */
-function yiGong(i, ju, yinyang) {
+export function yiGong(i, ju, yinyang) {
   return moveGong(ju, i, yinyang)
 }
 
 /**
  * 奇门遁甲起局：时间定局、角色 id 报数定用神宫。
  */
-export function qimenChart(now, R) {
+export function qimenChart(now, R, birthYear = null) {
   const l = lunar.Lunar.fromDate(now)
   const jieqi = l.getJieQi() || (l.getPrevJieQi()?.getName() ?? '')
   if (!JIEQI.includes(jieqi)) throw new Error(`无法识别节气 ${jieqi}`)
@@ -61,6 +62,9 @@ export function qimenChart(now, R) {
   // 用神宫：报数取宫
   const gong = (R % 9) + 1
 
+  // 年命落宫：出生年干遁入六仪后按本局落宫（独立一路，不改方位）
+  const natal = birthYear != null ? natalGong(birthYear, ju, yinyang, yiGong) : null
+
   // 用神宫上的星、神（中宫寄坤2；八神走外环，跳过中宫）
   const starGong = gong === 5 ? 2 : gong
   const star = STARS[starGong] ?? ''
@@ -79,6 +83,7 @@ export function qimenChart(now, R) {
     hourGan, hourZhi,
     fuGan, fuGong,
     menGong, men, star, god,
+    natal,
     R, gong,
     direction: GONG_DIRECTION[gong],
     hours: (gong + menOriginalGong + ju) * 2,

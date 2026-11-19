@@ -105,6 +105,10 @@
       <input id="roleId" type="text" maxlength="64" placeholder="输入你的角色 id">
     </div>
     <div class="field">
+      <label class="title">出生年份（年命）</label>
+      <input id="birthYear" type="text" maxlength="4" inputmode="numeric" placeholder="例如 1995">
+    </div>
+    <div class="field">
       <label class="title">起卦之法</label>
       <div class="radios" id="methods">
         <label><input type="radio" name="method" value="meihua" checked> 梅花易数</label>
@@ -131,6 +135,7 @@
     <div class="out-row"><span class="k">开包时间</span><span class="v" id="time"></span></div>
     <div class="out-row"><span class="k">开包方位</span><span class="v small" id="location"></span></div>
     <div class="out-row"><span class="k">所占</span><span class="v small" id="place"></span></div>
+    <div class="out-row"><span class="k">年命</span><span class="v small" id="birth"></span></div>
 
     <div class="gua">
       <div class="gua-symbols" id="guaSymbols"></div>
@@ -162,6 +167,7 @@ $('go').addEventListener('click', async () => {
   const roleId = $('roleId').value.trim()
   const method = document.querySelector('input[name=method]:checked').value
   const place = document.querySelector('input[name=place]:checked').value
+  const birthYear = Number($('birthYear').value.trim())
 
   go.disabled = true
   loading.classList.add('on')
@@ -170,7 +176,7 @@ $('go').addEventListener('click', async () => {
     const res = await fetch('api/divine', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ roleId, method, place }),
+      body: JSON.stringify({ roleId, method, place, birthYear }),
     })
     const data = await res.json()
     // 至少转满 1.4 秒，让起卦有仪式感（接口本身是毫秒级）
@@ -194,6 +200,7 @@ function render(data) {
   $('time').textContent = data.time
   $('location').textContent = data.location
   $('place').textContent = data.place + ' · ' + (data.method === 'meihua' ? '梅花易数' : '奇门遁甲')
+  $('birth').textContent = data.birth.year + ' · ' + data.birth.ganZhi
   $('guaName').textContent = r.title
   $('guaJudge').textContent = r.judgment || ''
   $('summary').textContent = r.summary

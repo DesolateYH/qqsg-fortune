@@ -2,6 +2,7 @@ import { PLACES, PLACE_NUMBER } from './constants.js'
 import { meihuaChart } from './meihua.js'
 import { qimenChart } from './qimen.js'
 import { meihuaReading, qimenReading } from './reading.js'
+import { yearGanZhi, yearZhiNum } from './natal.js'
 
 const METHODS = new Set(['meihua', 'qimen'])
 
@@ -29,11 +30,14 @@ export function formatTarget(now, hours, minute) {
 }
 
 export function divine(input, now = new Date()) {
-  const { roleId, method, place } = input ?? {}
+  const { roleId, method, place, birthYear } = input ?? {}
   if (typeof roleId !== 'string' || roleId.length === 0) throw new Error('角色 id 不能为空')
   if (roleId.length > 64) throw new Error('角色 id 长度不能超过 64')
   if (!METHODS.has(method)) throw new Error('术数只能是 meihua 或 qimen')
   if (!Object.hasOwn(PLACES, place)) throw new Error('地点不合法')
+  if (!Number.isInteger(birthYear) || birthYear < 1900 || birthYear > now.getFullYear()) {
+    throw new Error('出生年份需在 1900 到今年之间')
+  }
 
   if (new Date().getTimezoneOffset() !== -480) {
     throw new Error('服务必须运行在 UTC+8 时区（TZ=Asia/Shanghai）')
@@ -41,7 +45,10 @@ export function divine(input, now = new Date()) {
 
   // 报数 = 角色 id 数字和 + 所占之事的数：问不同的事，起出的卦/用神宫不同
   const R = roleDigitSum(roleId) + PLACE_NUMBER[place]
-  const chart = method === 'meihua' ? meihuaChart(now, R) : qimenChart(now, R)
+  const yearNum = yearZhiNum(birthYear)          // 梅花：出生年支数并入起卦
+  const chart = method === 'meihua'
+    ? meihuaChart(now, R, yearNum)
+    : qimenChart(now, R, birthYear)              // 奇门：另算年命落宫
 
   return {
     castAt: formatClock(now),
@@ -50,6 +57,7 @@ export function divine(input, now = new Date()) {
     location: chart.direction,
     place: PLACES[place].name,
     method,
+    birth: { year: birthYear, ganZhi: yearGanZhi(birthYear) },
     chart,
     reading: method === 'meihua' ? meihuaReading(chart) : qimenReading(chart),
   }

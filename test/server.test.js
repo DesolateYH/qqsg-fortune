@@ -10,7 +10,7 @@ test('POST /api/divine 正常返回 time 与 location', async () => {
     const res = await fetch(`http://127.0.0.1:${port}/api/divine`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ roleId: '123', method: 'meihua', place: 'qishan' }),
+      body: JSON.stringify({ roleId: '123', method: 'meihua', place: 'qishan', birthYear: 1990 }),
     })
     assert.equal(res.status, 200)
     const body = await res.json()
@@ -30,7 +30,7 @@ test('POST /api/divine 非法参数返回 400', async () => {
     const res = await fetch(`http://127.0.0.1:${port}/api/divine`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ roleId: '', method: 'meihua', place: 'qishan' }),
+      body: JSON.stringify({ roleId: '', method: 'meihua', place: 'qishan', birthYear: 1990 }),
     })
     assert.equal(res.status, 400)
     assert.match((await res.json()).error, /角色 id/)

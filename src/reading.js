@@ -53,6 +53,7 @@ export function meihuaReading(chart) {
     lines: [
       { label: '体用', text: `${ti}为体、${yong}为用；${rel.text}` },
       { label: '动爻', text: `第 ${chart.moving} 爻动，应期以此爻数取。` },
+      ...(chart.yearNum ? [{ label: '年命', text: `出生年支数 ${chart.yearNum} 已并入起卦取数。` }] : []),
     ],
     verdict: rel.key === '用克体' || rel.key === '体生用' ? '平平' :
       rel.key === '比和' || rel.key === '用生体' ? '吉' : '小吉',
@@ -75,6 +76,7 @@ export function qimenReading(chart) {
       { label: men, text: DOOR_MEANING[men] },
       { label: star, text: STAR_MEANING[star] },
       { label: god, text: GOD_MEANING[god] },
+      ...(chart.natal ? [{ label: '年命', text: `${chart.natal.ganZhi}年命落${chart.natal.direction}${chart.natal.gong}宫，为问事人本命之方。` }] : []),
     ],
     verdict: /大吉|吉/.test(DOOR_MEANING[men]) && !/凶/.test(DOOR_MEANING[men]) ? '吉' :
       /凶/.test(DOOR_MEANING[men]) ? '凶' : '平平',
