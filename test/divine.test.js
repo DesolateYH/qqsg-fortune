@@ -1,0 +1,39 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { divine, roleDigitSum, formatTarget } from '../src/divine.js'
+
+const NOW = new Date('2026-11-19T19:30:00+08:00')
+
+test('角色 id 数字和：纯数字与混合字符', () => {
+  assert.equal(roleDigitSum('123456789'), 45)
+  assert.equal(roleDigitSum('a1'), 1 + ('a'.charCodeAt(0) % 10))
+})
+
+test('梅花：固定输入得出时间与地点', () => {
+  const r = divine({ roleId: '123', method: 'meihua', place: 'qishan' }, NOW)
+  assert.equal(r.time, '2026-11-20 15:30')
+  assert.equal(r.location, '岐山·东南·第四关·东南密林')
+  assert.equal(r.chart.method, 'meihua')
+})
+
+test('奇门：固定输入得出时间与地点', () => {
+  const r = divine({ roleId: '123', method: 'qimen', place: 'tianshu' }, NOW)
+  assert.equal(r.time, '2026-11-21 03:00')
+  assert.equal(r.location, '天书·正西·兑金灵台·西位')
+  assert.equal(r.chart.ju, 6)
+})
+
+test('输入校验：空 id / 超长 id / 非法 method / 非法 place', () => {
+  assert.throws(() => divine({ roleId: '', method: 'meihua', place: 'qishan' }, NOW), /角色 id/)
+  assert.throws(() => divine({ roleId: 'x'.repeat(65), method: 'meihua', place: 'qishan' }, NOW), /长度/)
+  assert.throws(() => divine({ roleId: '1', method: 'ba zi', place: 'qishan' }, NOW), /术数/)
+  assert.throws(() => divine({ roleId: '1', method: 'meihua', place: 'xxx' }, NOW), /地点/)
+})
+
+test('同参数完全可复现；换角色 id 结果变化', () => {
+  const a = divine({ roleId: '123', method: 'meihua', place: 'hefei' }, NOW)
+  const b = divine({ roleId: '123', method: 'meihua', place: 'hefei' }, NOW)
+  const c = divine({ roleId: '124', method: 'meihua', place: 'hefei' }, NOW)
+  assert.deepEqual(a, b)
+  assert.notDeepEqual(a, c)
+})
