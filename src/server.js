@@ -20,9 +20,11 @@ export function startServer(port = 8765) {
   const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && req.url === '/api/divine') {
       let raw = ''
+      let bytes = 0
       for await (const chunk of req) {
+        bytes += chunk.length
+        if (bytes > 4096) return send(res, 400, { error: '请求体过大' })
         raw += chunk
-        if (raw.length > 4096) return send(res, 400, { error: '请求体过大' })
       }
       try {
         const input = JSON.parse(raw)

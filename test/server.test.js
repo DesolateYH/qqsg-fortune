@@ -36,6 +36,26 @@ test('POST /api/divine 非法参数返回 400', async () => {
   }
 })
 
+test('POST /api/divine 多字节请求体超 4096 字节返回 400', async () => {
+  const s = await startServer(0)
+  try {
+    const port = s.address().port
+    // 2000 个字符但 6000+ 字节：字符数未超 4096，字节数已超
+    const body = JSON.stringify({ roleId: '中'.repeat(2000), method: 'meihua', place: 'qishan' })
+    assert.ok(Buffer.byteLength(body) > 4096)
+    assert.ok(body.length < 4096)
+    const res = await fetch(`http://127.0.0.1:${port}/api/divine`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+    })
+    assert.equal(res.status, 400)
+    assert.match((await res.json()).error, /过大/)
+  } finally {
+    await new Promise(resolve => s.close(resolve))
+  }
+})
+
 test('GET / 返回页面 HTML', async () => {
   const s = await startServer(0)
   try {
