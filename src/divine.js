@@ -1,10 +1,11 @@
 import { PLACES } from './constants.js'
 import { meihuaChart } from './meihua.js'
 import { qimenChart } from './qimen.js'
+import { meihuaReading, qimenReading } from './reading.js'
 
 const METHODS = new Set(['meihua', 'qimen'])
 
-/** 角色 id → 数字和：数字字符取面值，其余按 UTF-16 code unit % 10 */
+/** 角色 id → 数字和：数字取面值，其余按 UTF-16 code unit % 10 */
 export function roleDigitSum(roleId) {
   let sum = 0
   for (let i = 0; i < roleId.length; i++) {
@@ -35,11 +36,13 @@ export function divine(input, now = new Date()) {
 
   const R = roleDigitSum(roleId)
   const chart = method === 'meihua' ? meihuaChart(now, R) : qimenChart(now, R)
-  const point = PLACES[place].points[chart.gong]
 
   return {
     time: formatTarget(now, chart.hours, chart.minute),
-    location: `${PLACES[place].name}·${chart.direction}·${point}`,
+    location: chart.direction,
+    place: PLACES[place].name,
+    method,
     chart,
+    reading: method === 'meihua' ? meihuaReading(chart) : qimenReading(chart),
   }
 }

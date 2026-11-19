@@ -12,15 +12,21 @@ test('角色 id 数字和：纯数字与混合字符', () => {
 test('梅花：固定输入得出时间与地点', () => {
   const r = divine({ roleId: '123', method: 'meihua', place: 'qishan' }, NOW)
   assert.equal(r.time, '2026-11-20 15:30')
-  assert.equal(r.location, '岐山·东南·第四关·东南密林')
+  assert.equal(r.location, '东南')
+  assert.equal(r.place, '岐山')
   assert.equal(r.chart.method, 'meihua')
+  assert.equal(r.reading.type, 'meihua')
+  assert.equal(r.reading.title, '泽风大过')
 })
 
 test('奇门：固定输入得出时间与地点', () => {
   const r = divine({ roleId: '123', method: 'qimen', place: 'tianshu' }, NOW)
   assert.equal(r.time, '2026-11-21 03:00')
-  assert.equal(r.location, '天书·正西·兑金灵台·西位')
+  assert.equal(r.location, '正西')
+  assert.equal(r.place, '天书')
   assert.equal(r.chart.ju, 6)
+  assert.equal(r.reading.type, 'qimen')
+  assert.match(r.reading.title, /门·.*星|门·/)
 })
 
 test('输入校验：空 id / 超长 id / 非法 method / 非法 place', () => {

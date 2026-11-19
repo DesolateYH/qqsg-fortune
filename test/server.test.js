@@ -15,7 +15,9 @@ test('POST /api/divine 正常返回 time 与 location', async () => {
     assert.equal(res.status, 200)
     const body = await res.json()
     assert.match(body.time, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/)
-    assert.match(body.location, /^岐山·/)
+    assert.match(body.location, /^(正北|西南|正东|东南|中宫|西北|正西|东北|正南)$/)
+    assert.equal(body.place, '岐山')
+    assert.ok(body.reading && body.reading.title)
   } finally {
     await new Promise(resolve => s.close(resolve))
   }

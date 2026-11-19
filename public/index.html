@@ -3,55 +3,139 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QQ三国开包算命</title>
+<title>QQ三国 · 开包算命</title>
 <style>
-  body { margin:0; background:#12100e; color:#e8d8b0; font-family:system-ui,"PingFang SC",serif; }
-  main { max-width:560px; margin:40px auto; padding:24px; background:#1e1a15;
-         border:1px solid #7a5c2e; border-radius:8px; box-shadow:0 0 24px #0008; }
-  h1 { text-align:center; color:#e8b550; font-size:24px; letter-spacing:4px; }
-  fieldset { border:1px solid #5c4728; margin:16px 0; padding:12px; }
-  legend { color:#c9a45c; }
-  label { margin-right:12px; white-space:nowrap; }
-  input[type=text] { width:100%; box-sizing:border-box; padding:8px; background:#0f0d0b;
-                     color:#e8d8b0; border:1px solid #5c4728; border-radius:4px; }
-  button { width:100%; padding:10px; background:#8a5f22; color:#fff5d6; border:0;
-           border-radius:4px; font-size:16px; cursor:pointer; }
-  button:hover { background:#a8782e; }
-  #result { margin-top:20px; text-align:center; }
-  #result .row { margin:10px 0; font-size:18px; }
-  #result .val { color:#ffd873; font-weight:bold; }
-  #err { color:#e07070; text-align:center; min-height:20px; }
+  :root {
+    --bg:#0e0c0a; --panel:#191510; --panel2:#221b12; --line:#6b4f2a;
+    --gold:#e8b550; --gold-dim:#c9a45c; --ink:#e8dcc0; --muted:#9a8b6e;
+    --red:#c0503f; --green:#7bab5a;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:
+      radial-gradient(circle at 50% -10%, #2a2116 0%, var(--bg) 55%),
+      var(--bg); color:var(--ink);
+      font-family:"PingFang SC","Microsoft YaHei",system-ui,serif; padding:24px 14px 48px; }
+  main { max-width:600px; margin:0 auto; }
+  .head { text-align:center; margin-bottom:22px; }
+  .head h1 { color:var(--gold); font-size:30px; letter-spacing:8px; margin:0 0 6px;
+             text-shadow:0 0 18px #e8b55033; }
+  .head p { color:var(--muted); font-size:13px; letter-spacing:2px; margin:0; }
+  .seal { display:inline-block; margin-top:10px; padding:3px 12px; border:1px solid var(--red);
+          color:var(--red); font-size:12px; letter-spacing:4px; border-radius:2px; transform:rotate(-3deg); }
+  .card { background:linear-gradient(180deg,var(--panel2),var(--panel));
+          border:1px solid var(--line); border-radius:10px; padding:20px;
+          box-shadow:0 8px 30px #0009, inset 0 0 40px #0004; margin-bottom:16px; }
+  .field { margin-bottom:16px; }
+  .field label.title { display:block; color:var(--gold-dim); font-size:14px;
+                       letter-spacing:2px; margin-bottom:8px; }
+  input[type=text] { width:100%; padding:11px 12px; background:#0c0a08; color:var(--ink);
+                     border:1px solid var(--line); border-radius:6px; font-size:16px; outline:none; }
+  input[type=text]:focus { border-color:var(--gold); box-shadow:0 0 0 2px #e8b55022; }
+  .radios { display:flex; flex-wrap:wrap; gap:10px; }
+  .radios label { flex:1 1 auto; min-width:110px; text-align:center; padding:9px 6px;
+                  border:1px solid var(--line); border-radius:6px; cursor:pointer;
+                  background:#0c0a08; color:var(--muted); font-size:14px; transition:.15s; }
+  .radios label:has(input:checked) { border-color:var(--gold); color:var(--gold);
+                  background:#2a2013; box-shadow:inset 0 0 16px #e8b55022; }
+  .radios input { display:none; }
+  button.go { width:100%; padding:14px; font-size:18px; letter-spacing:8px; font-weight:bold;
+              color:#1a1206; background:linear-gradient(180deg,#f0c266,#c9902f);
+              border:1px solid #f5d289; border-radius:8px; cursor:pointer;
+              box-shadow:0 4px 14px #0008; transition:.15s; }
+  button.go:hover { filter:brightness(1.1); }
+  button.go:active { transform:translateY(1px); }
+  #err { color:var(--red); text-align:center; min-height:18px; font-size:14px; margin-top:10px; }
+  #result { display:none; }
+  .verdict { text-align:center; font-size:13px; letter-spacing:4px; margin-bottom:12px; }
+  .verdict b { font-size:20px; padding:2px 14px; border:1px solid currentColor; border-radius:4px; }
+  .v-吉 { color:var(--green); } .v-凶 { color:var(--red); }
+  .v-小吉,.v-平平 { color:var(--gold); }
+  .out-row { display:flex; justify-content:space-between; align-items:baseline;
+             padding:12px 4px; border-bottom:1px dashed #5c472855; }
+  .out-row .k { color:var(--muted); font-size:14px; letter-spacing:2px; }
+  .out-row .v { color:var(--gold); font-size:22px; font-weight:bold; letter-spacing:2px; }
+  .out-row .v.small { font-size:18px; }
+  .gua { display:flex; align-items:center; gap:16px; margin:16px 0 12px;
+         padding:14px; background:#0c0a08; border:1px solid var(--line); border-radius:8px; }
+  .gua-symbols { display:flex; flex-direction:column; align-items:center; line-height:1;
+                 font-size:34px; color:var(--gold); min-width:52px; }
+  .gua-symbols span { padding:2px 0; }
+  .gua-symbols .bar { width:46px; height:1px; background:#5c4728; margin:3px 0; }
+  .gua-name { font-size:24px; color:var(--gold); font-weight:bold; letter-spacing:2px; }
+  .gua-judge { color:var(--muted); font-size:13px; margin-top:5px; font-style:italic; }
+  .section-title { color:var(--gold-dim); font-size:13px; letter-spacing:3px;
+                   margin:18px 0 8px; border-left:3px solid var(--gold); padding-left:9px; }
+  .summary { color:var(--ink); font-size:15px; line-height:1.7; background:#0c0a08;
+             padding:12px 14px; border-radius:6px; border:1px solid #5c472844; }
+  .line { display:flex; gap:10px; padding:8px 0; font-size:14px; line-height:1.6; }
+  .line .lb { color:var(--gold); min-width:42px; flex-shrink:0; }
+  .line .tx { color:var(--ink); }
+  .foot { text-align:center; color:#6b5c44; font-size:12px; margin-top:22px; letter-spacing:1px; }
+  @media (max-width:420px){ .head h1{font-size:24px;} .out-row .v{font-size:18px;} }
 </style>
 </head>
 <body>
 <main>
-  <h1>开包算命</h1>
-  <label>角色 ID</label>
-  <input id="roleId" type="text" maxlength="64" placeholder="输入角色 id">
-  <fieldset><legend>术数</legend>
-    <label><input type="radio" name="method" value="meihua" checked> 梅花易数</label>
-    <label><input type="radio" name="method" value="qimen"> 奇门遁甲</label>
-  </fieldset>
-  <fieldset><legend>地点</legend>
-    <label><input type="radio" name="place" value="qishan" checked> 岐山</label>
-    <label><input type="radio" name="place" value="yunmeng"> 云梦</label>
-    <label><input type="radio" name="place" value="hefei"> 合肥</label>
-    <label><input type="radio" name="place" value="tianshu"> 天书</label>
-  </fieldset>
-  <button id="go">起 卦</button>
-  <div id="err"></div>
-  <div id="result" hidden>
-    <div class="row">开包时间：<span class="val" id="time"></span></div>
-    <div class="row">精确地点：<span class="val" id="location"></span></div>
+  <div class="head">
+    <h1>开 包 算 命</h1>
+    <p>奇门遁甲 · 梅花易数</p>
+    <div class="seal">天 机</div>
   </div>
+
+  <div class="card">
+    <div class="field">
+      <label class="title">角色 ID</label>
+      <input id="roleId" type="text" maxlength="64" placeholder="输入你的角色 id">
+    </div>
+    <div class="field">
+      <label class="title">起卦之法</label>
+      <div class="radios" id="methods">
+        <label><input type="radio" name="method" value="meihua" checked> 梅花易数</label>
+        <label><input type="radio" name="method" value="qimen"> 奇门遁甲</label>
+      </div>
+    </div>
+    <div class="field">
+      <label class="title">所占之事</label>
+      <div class="radios" id="places">
+        <label><input type="radio" name="place" value="qishan" checked> 岐山</label>
+        <label><input type="radio" name="place" value="yunmeng"> 云梦</label>
+        <label><input type="radio" name="place" value="hefei"> 合肥</label>
+        <label><input type="radio" name="place" value="tianshu"> 天书</label>
+      </div>
+    </div>
+    <button class="go" id="go">起 卦</button>
+    <div id="err"></div>
+  </div>
+
+  <div class="card" id="result">
+    <div class="verdict" id="verdict"></div>
+    <div class="out-row"><span class="k">开包时间</span><span class="v" id="time"></span></div>
+    <div class="out-row"><span class="k">开包方位</span><span class="v small" id="location"></span></div>
+    <div class="out-row"><span class="k">所占</span><span class="v small" id="place"></span></div>
+
+    <div class="gua">
+      <div class="gua-symbols" id="guaSymbols"></div>
+      <div>
+        <div class="gua-name" id="guaName"></div>
+        <div class="gua-judge" id="guaJudge"></div>
+      </div>
+    </div>
+
+    <div class="section-title">卦 象 简 释</div>
+    <div class="summary" id="summary"></div>
+    <div id="lines"></div>
+  </div>
+
+  <div class="foot">卦由心生，仅供参考 · 娱乐而已，切莫当真</div>
 </main>
 <script>
-document.getElementById('go').addEventListener('click', async () => {
-  const err = document.getElementById('err')
-  const result = document.getElementById('result')
+const $ = id => document.getElementById(id)
+
+$('go').addEventListener('click', async () => {
+  const err = $('err'), result = $('result')
   err.textContent = ''
-  result.hidden = true
-  const roleId = document.getElementById('roleId').value.trim()
+  result.style.display = 'none'
+  const roleId = $('roleId').value.trim()
   const method = document.querySelector('input[name=method]:checked').value
   const place = document.querySelector('input[name=place]:checked').value
   try {
@@ -62,13 +146,44 @@ document.getElementById('go').addEventListener('click', async () => {
     })
     const data = await res.json()
     if (!res.ok) throw new Error(data.error || '起卦失败')
-    document.getElementById('time').textContent = data.time
-    document.getElementById('location').textContent = data.location
-    result.hidden = false
+    render(data)
+    result.style.display = 'block'
   } catch (e) {
     err.textContent = e.message
   }
 })
+
+function render(data) {
+  const r = data.reading
+  $('time').textContent = data.time
+  $('location').textContent = data.location
+  $('place').textContent = data.place + ' · ' + (data.method === 'meihua' ? '梅花易数' : '奇门遁甲')
+  $('guaName').textContent = r.title
+  $('guaJudge').textContent = r.judgment || ''
+  $('summary').textContent = r.summary
+
+  const verdict = $('verdict')
+  verdict.className = 'verdict v-' + r.verdict
+  verdict.innerHTML = '<b>' + r.verdict + '</b>'
+
+  const sym = $('guaSymbols')
+  if (r.symbol) {
+    sym.innerHTML = r.symbol.split('\n').map(s => '<span>' + s + '</span>').join('<div class="bar"></div>')
+  } else {
+    sym.innerHTML = '<span style="font-size:26px">☯</span>'
+  }
+
+  const lines = $('lines')
+  lines.innerHTML = ''
+  for (const ln of r.lines) {
+    const div = document.createElement('div')
+    div.className = 'line'
+    const lb = document.createElement('span'); lb.className = 'lb'; lb.textContent = ln.label
+    const tx = document.createElement('span'); tx.className = 'tx'; tx.textContent = ln.text
+    div.append(lb, tx)
+    lines.append(div)
+  }
+}
 </script>
 </body>
 </html>
