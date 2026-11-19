@@ -22,6 +22,11 @@
 ## 步骤
 
 ```bash
+# 0. 出发前确认 docker 网关地址就是 172.19.0.1（不是则下面所有 172.19.0.1 都要跟着改）
+ssh root@example.com \
+  "docker network inspect market_default -f '{{(index .IPAM.Config 0).Gateway}}'"
+# 期望：172.19.0.1，否则中止并同步修改 service / nginx / README 里的地址
+
 # 1. 打包上传（git archive 只含已提交源码，不含 .git / node_modules / PROGRESS.md）
 git -C /Users/ws.qiu/orca/projects/qqsg-fortune archive --format=tar HEAD | gzip > /tmp/qqsg-fortune-src.tgz
 ssh root@example.com 'mkdir -p /root/qqsg-fortune'
