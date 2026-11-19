@@ -1,4 +1,4 @@
-import { PLACES } from './constants.js'
+import { PLACES, PLACE_NUMBER } from './constants.js'
 import { meihuaChart } from './meihua.js'
 import { qimenChart } from './qimen.js'
 import { meihuaReading, qimenReading } from './reading.js'
@@ -34,7 +34,8 @@ export function divine(input, now = new Date()) {
     throw new Error('服务必须运行在 UTC+8 时区（TZ=Asia/Shanghai）')
   }
 
-  const R = roleDigitSum(roleId)
+  // 报数 = 角色 id 数字和 + 所占之事的数：问不同的事，起出的卦/用神宫不同
+  const R = roleDigitSum(roleId) + PLACE_NUMBER[place]
   const chart = method === 'meihua' ? meihuaChart(now, R) : qimenChart(now, R)
 
   return {

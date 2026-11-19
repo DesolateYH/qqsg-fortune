@@ -71,6 +71,23 @@
   .line .lb { color:var(--gold); min-width:42px; flex-shrink:0; }
   .line .tx { color:var(--ink); }
   .foot { text-align:center; color:#6b5c44; font-size:12px; margin-top:22px; letter-spacing:1px; }
+  /* 起卦仪式感：全屏转卦动画 */
+  #loading { display:none; position:fixed; inset:0; z-index:50;
+             background:radial-gradient(circle at center, #1a140d 0%, #07060500 70%), #070605ee;
+             flex-direction:column; align-items:center; justify-content:center; }
+  #loading.on { display:flex; }
+  .bagua { width:130px; height:130px; border:2px solid var(--gold-dim); border-radius:50%;
+           position:relative; animation:spin 2.4s linear infinite;
+           box-shadow:0 0 40px #e8b55044, inset 0 0 30px #e8b55022; }
+  .bagua::before,.bagua::after { content:""; position:absolute; inset:14px; border:1px dashed #8a6a35; border-radius:50%; }
+  .bagua::after { inset:30px; border-style:solid; border-color:#5c4728; }
+  .bagua .taiji { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+                  font-size:60px; color:var(--gold); animation:spin 2.4s linear infinite reverse; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .loading-text { margin-top:26px; color:var(--gold); font-size:20px; letter-spacing:8px;
+                  animation:pulse 1.2s ease-in-out infinite; }
+  .loading-sub { margin-top:10px; color:var(--muted); font-size:13px; letter-spacing:2px; }
+  @keyframes pulse { 0%,100%{opacity:.45;} 50%{opacity:1;} }
   @media (max-width:420px){ .head h1{font-size:24px;} .out-row .v{font-size:18px;} }
 </style>
 </head>
@@ -128,16 +145,25 @@
 
   <div class="foot">卦由心生，仅供参考 · 娱乐而已，切莫当真</div>
 </main>
+<div id="loading">
+  <div class="bagua"><div class="taiji">☯</div></div>
+  <div class="loading-text" id="loadingText">起 卦 中</div>
+  <div class="loading-sub">焚香默祷 · 心之所向</div>
+</div>
 <script>
 const $ = id => document.getElementById(id)
 
 $('go').addEventListener('click', async () => {
-  const err = $('err'), result = $('result')
+  const err = $('err'), result = $('result'), loading = $('loading'), go = $('go')
   err.textContent = ''
   result.style.display = 'none'
   const roleId = $('roleId').value.trim()
   const method = document.querySelector('input[name=method]:checked').value
   const place = document.querySelector('input[name=place]:checked').value
+
+  go.disabled = true
+  loading.classList.add('on')
+  const started = Date.now()
   try {
     const res = await fetch('api/divine', {
       method: 'POST',
@@ -145,11 +171,17 @@ $('go').addEventListener('click', async () => {
       body: JSON.stringify({ roleId, method, place }),
     })
     const data = await res.json()
+    // 至少转满 1.4 秒，让起卦有仪式感（接口本身是毫秒级）
+    const rest = 1400 - (Date.now() - started)
+    if (rest > 0) await new Promise(r => setTimeout(r, rest))
     if (!res.ok) throw new Error(data.error || '起卦失败')
     render(data)
     result.style.display = 'block'
   } catch (e) {
     err.textContent = e.message
+  } finally {
+    loading.classList.remove('on')
+    go.disabled = false
   }
 })
 

@@ -14,6 +14,9 @@ export const GONG_DIRECTION = {
   6: '西北', 7: '正西', 8: '东北', 9: '正南',
 }
 
+// 「所占之事」的报数：传统起卦中问事人报数参与起卦，四个副本各对应一个数
+export const PLACE_NUMBER = { qishan: 1, yunmeng: 2, hefei: 3, tianshu: 4 }
+
 export const PLACES = {
   qishan: {
     name: '岐山',
