@@ -25,7 +25,7 @@ function notFound(res) {
   res.end(body)
 }
 
-export function startServer(port = 8765) {
+export function startServer(port = 8765, host = '127.0.0.1') {
   const server = http.createServer(async (req, res) => {
     try {
       if (req.method === 'POST' && req.url === '/api/divine') {
@@ -66,10 +66,11 @@ export function startServer(port = 8765) {
       else res.destroy()
     }
   })
-  return new Promise(resolve => server.listen(port, '127.0.0.1', () => resolve(server)))
+  return new Promise(resolve => server.listen(port, host, () => resolve(server)))
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const port = Number(process.env.PORT) || 8765
-  startServer(port).then(() => console.log(`qqsg-fortune listening on 127.0.0.1:${port}`))
+  const host = process.env.HOST || '127.0.0.1'
+  startServer(port, host).then(() => console.log(`qqsg-fortune listening on ${host}:${port}`))
 }

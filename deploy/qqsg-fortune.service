@@ -7,6 +7,9 @@ Type=simple
 WorkingDirectory=/root/qqsg-fortune
 Environment=TZ=Asia/Shanghai
 Environment=PORT=8765
+# 绑定 docker bridge 网关地址：market-web-1 容器可经 172.19.0.1 访问，
+# 又不暴露在公网接口上（容器内 127.0.0.1 是它自己的 loopback，连不到宿主）。
+Environment=HOST=172.19.0.1
 ExecStart=/usr/local/bin/node /root/qqsg-fortune/src/server.js
 Restart=always
 RestartSec=3

@@ -48,5 +48,7 @@ npm start         # 启动服务，监听 127.0.0.1:8765
 
 ## 部署
 
-线上部署到 `example.com`，systemd 守护 + nginx 反向代理。完整步骤、验证与
-回滚见 [`deploy/README.md`](deploy/README.md)。
+线上部署到 `example.com`，systemd 守护 + nginx 反向代理。与本地不同，线上
+服务绑定 docker 网关 `172.19.0.1:8765`（由 systemd 的 `HOST` 指定），nginx 容器
+经该网关代理；本地开发仍走默认的 `127.0.0.1`。完整步骤、验证与回滚见
+[`deploy/README.md`](deploy/README.md)。
