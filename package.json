@@ -1,16 +1,13 @@
 {
   "name": "qqsg-fortune",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "TZ=Asia/Shanghai node src/server.js",
+    "test": "TZ=Asia/Shanghai node --test"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
-    "lunar-javascript": "^1.7.8"
+    "lunar-javascript": "1.7.8"
   }
 }
