@@ -3,6 +3,10 @@ import {
   JIEQI, JU, YI, DOORS, STARS, GODS, GAN, ZHI, DUN_GAN, GONG_DIRECTION,
 } from './constants.js'
 
+// 八神所在的外环宫位（中宫 5 跳过，中宫寄坤 2）
+const GOD_RING = [1, 2, 3, 4, 6, 7, 8, 9]
+const ringIdx = p => GOD_RING.indexOf(p === 5 ? 2 : p)
+
 /** 六十甲子序号（甲子=0） */
 export function ganzhiIndex(ganzhi) {
   const g = GAN.indexOf(ganzhi[0])
@@ -51,15 +55,21 @@ export function qimenChart(now, R) {
   // 值使门：自值符宫按时支序数顺/逆行
   const menGong = moveGong(fuGong, h, yinyang)
   const men = DOORS[menGong] ?? (menGong === 5 ? DOORS[2] : '')
+  // 应期内 d 取该门原始宫数；中宫寄坤 2
+  const menOriginalGong = menGong === 5 ? 2 : menGong
 
   // 用神宫：报数取宫
   const gong = (R % 9) + 1
 
-  // 用神宫上的星、神（中宫寄坤2）
+  // 用神宫上的星、神（中宫寄坤2；八神走外环，跳过中宫）
   const starGong = gong === 5 ? 2 : gong
   const star = STARS[starGong] ?? ''
-  const godIndex = ((((gong - fuGong) % 8) + 8) % 8)
-  const god = GODS[yinyang === '阳遁' ? godIndex : (8 - godIndex) % 8]
+  const start = ringIdx(fuGong)
+  const target = ringIdx(gong)
+  const godIndex = yinyang === '阳遁'
+    ? ((target - start) % 8 + 8) % 8
+    : ((start - target) % 8 + 8) % 8
+  const god = GODS[godIndex]
 
   return {
     method: 'qimen',
@@ -71,7 +81,7 @@ export function qimenChart(now, R) {
     menGong, men, star, god,
     R, gong,
     direction: GONG_DIRECTION[gong],
-    hours: (gong + menGong + ju) * 2,
+    hours: (gong + menOriginalGong + ju) * 2,
     minute: (ju * 10) % 60,
   }
 }
