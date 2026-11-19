@@ -15,12 +15,17 @@ export function roleDigitSum(roleId) {
   return sum
 }
 
+/** Date → YYYY-MM-DD HH:mm（UTC+8 墙上时间） */
+export function formatClock(t) {
+  const p = n => String(n).padStart(2, '0')
+  return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())} ${p(t.getHours())}:${p(t.getMinutes())}`
+}
+
 /** now + hours 小时，分钟设为 minute，秒/毫秒归零，格式 YYYY-MM-DD HH:mm */
 export function formatTarget(now, hours, minute) {
   const t = new Date(now.getTime() + hours * 3600_000)
   t.setMinutes(minute, 0, 0)
-  const p = n => String(n).padStart(2, '0')
-  return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())} ${p(t.getHours())}:${p(t.getMinutes())}`
+  return formatClock(t)
 }
 
 export function divine(input, now = new Date()) {
@@ -39,6 +44,8 @@ export function divine(input, now = new Date()) {
   const chart = method === 'meihua' ? meihuaChart(now, R) : qimenChart(now, R)
 
   return {
+    castAt: formatClock(now),
+    lunar: chart.lunar,
     time: formatTarget(now, chart.hours, chart.minute),
     location: chart.direction,
     place: PLACES[place].name,

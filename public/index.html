@@ -126,6 +126,8 @@
 
   <div class="card" id="result">
     <div class="verdict" id="verdict"></div>
+    <div class="out-row"><span class="k">起卦时刻</span><span class="v small" id="castAt"></span></div>
+    <div class="out-row"><span class="k">农历</span><span class="v small" id="lunar"></span></div>
     <div class="out-row"><span class="k">开包时间</span><span class="v" id="time"></span></div>
     <div class="out-row"><span class="k">开包方位</span><span class="v small" id="location"></span></div>
     <div class="out-row"><span class="k">所占</span><span class="v small" id="place"></span></div>
@@ -187,6 +189,8 @@ $('go').addEventListener('click', async () => {
 
 function render(data) {
   const r = data.reading
+  $('castAt').textContent = data.castAt
+  $('lunar').textContent = data.lunar
   $('time').textContent = data.time
   $('location').textContent = data.location
   $('place').textContent = data.place + ' · ' + (data.method === 'meihua' ? '梅花易数' : '奇门遁甲')

@@ -11,6 +11,8 @@ test('角色 id 数字和：纯数字与混合字符', () => {
 
 test('梅花：固定输入得出时间与地点', () => {
   const r = divine({ roleId: '123', method: 'meihua', place: 'qishan' }, NOW)
+  assert.equal(r.castAt, '2026-11-19 19:30')
+  assert.equal(r.lunar, '丙午年 农历10月11日 戌时')
   assert.equal(r.time, '2026-11-20 21:40')
   assert.equal(r.location, '正南')
   assert.equal(r.place, '岐山')
